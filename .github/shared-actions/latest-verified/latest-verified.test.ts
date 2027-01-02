@@ -39,6 +39,21 @@ const NEWEST_RUN_ID = 202;
 /** @hime5 ecosystems.test.latest-verified.superseding-run-id */
 const SUPERSEDING_RUN_ID = 300;
 
+/** @hime5 ecosystems.test.latest-verified.page-size */
+const PAGE_SIZE = 100;
+
+/** @hime5 ecosystems.test.latest-verified.first-page-id */
+const FIRST_PAGE_ID = 1000;
+
+/** @hime5 ecosystems.test.latest-verified.second-page-id */
+const SECOND_PAGE_ID = 2000;
+
+/** @hime5 ecosystems.test.latest-verified.first-page-highest-run */
+const FIRST_PAGE_HIGHEST_RUN = 111;
+
+/** @hime5 ecosystems.test.latest-verified.older-page-highest-run */
+const OLDER_PAGE_HIGHEST_RUN = 209;
+
 /** @hime5 ecosystems.test.latest-verified.base-input */
 const BASE_INPUT: LatestVerifiedInput = {
   token: "gh-secret",
@@ -297,6 +312,75 @@ test("throws TypeError when workflow_runs is not an array", () => {
   });
 
   expect(() => checkLatestVerified(BASE_INPUT, readJson)).toThrow("workflow_runs is not an array");
+});
+
+const numberedRuns = (
+  firstId: number,
+  highestRunNumber: number,
+): readonly { readonly id: number; readonly run_number: number }[] =>
+  Array.from({ length: PAGE_SIZE }, (_run, index) => ({
+    id: firstId + index,
+    run_number: highestRunNumber - index,
+  }));
+
+const failedJobRoutes = (
+  runs: readonly { readonly id: number; readonly run_number: number }[],
+): Readonly<Record<string, unknown>> =>
+  Object.fromEntries(
+    runs.map(({ id }) => [
+      `repos/masseater/ecosystems/actions/runs/${String(id)}/jobs?filter=all&per_page=100`,
+      { jobs: [{ name: "verify", conclusion: "failure" }] },
+    ]),
+  );
+
+test("finds a superseding run on a later page of newer runs", () => {
+  const pageOne = numberedRuns(FIRST_PAGE_ID, FIRST_PAGE_HIGHEST_RUN);
+  const { queries, readJson } = apiRouter({
+    ...OWN_RUN,
+    ...failedJobRoutes(pageOne),
+    "repos/masseater/ecosystems/actions/runs/300/jobs?filter=all&per_page=100": {
+      jobs: [
+        { name: "verify", conclusion: "success" },
+        { name: "deploy", conclusion: "success" },
+      ],
+    },
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
+      workflow_runs: pageOne,
+    },
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100&page=2": {
+      workflow_runs: [{ id: SUPERSEDING_RUN_ID, run_number: NEWER_RUN_NUMBER }],
+    },
+  });
+
+  expect(checkLatestVerified(BASE_INPUT, readJson)).toStrictEqual({
+    status: "superseded",
+    runId: String(SUPERSEDING_RUN_ID),
+  });
+  expect(queries.filter((route) => route.includes("/workflows/77/runs"))).toStrictEqual([
+    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100",
+    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100&page=2",
+  ]);
+});
+
+test("stops reading pages after the page containing the current run number", () => {
+  const pageOne = numberedRuns(FIRST_PAGE_ID, OLDER_PAGE_HIGHEST_RUN);
+  const pageTwo = numberedRuns(SECOND_PAGE_ID, OLDER_PAGE_HIGHEST_RUN - PAGE_SIZE);
+  const { queries, readJson } = apiRouter({
+    ...OWN_RUN,
+    ...failedJobRoutes([...pageOne, ...pageTwo]),
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
+      workflow_runs: pageOne,
+    },
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100&page=2": {
+      workflow_runs: pageTwo,
+    },
+  });
+
+  expect(checkLatestVerified(BASE_INPUT, readJson)).toStrictEqual({ status: "latest" });
+  expect(queries.filter((route) => route.includes("/workflows/77/runs"))).toStrictEqual([
+    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100",
+    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100&page=2",
+  ]);
 });
 
 test("runLatestVerified logs without writing GITHUB_OUTPUT when superseded", () => {

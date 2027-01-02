@@ -15,10 +15,13 @@ type Node = DefaultTreeAdapterMap["node"];
 type Element = DefaultTreeAdapterMap["element"];
 
 /** @hime5 injection-bisect.html.comment-open */
-const COMMENT_OPEN = "<!--".length;
+const COMMENT_OPEN = "<!--";
 
 /** @hime5 injection-bisect.html.comment-close */
 const COMMENT_CLOSE = "-->";
+
+/** @hime5 injection-bisect.html.comment-bogus-close */
+const COMMENT_BOGUS_CLOSE = ">";
 
 /** @hime5 injection-bisect.html.line-by-line */
 const LINE_BY_LINE = new Set(["script", "style"]);
@@ -146,8 +149,40 @@ const commentData = (node: Node): string =>
     Match.orElse(() => ""),
   );
 
+const normalCommentSpan = (bounded: Span, raw: string): Option.Option<Span> => {
+  const contentEnd = Match.value(Str.endsWith(COMMENT_CLOSE)(raw)).pipe(
+    Match.when(true, () => bounded.end - COMMENT_CLOSE.length),
+    Match.when(false, () => bounded.end),
+    Match.exhaustive,
+  );
+  const contentStart = bounded.start + COMMENT_OPEN.length;
+  if (contentEnd <= contentStart) {
+    return Option.none();
+  }
+  return Option.some({ start: contentStart, end: contentEnd });
+};
+
+const bogusCommentSpan = (bounded: Span, raw: string, data: string): Option.Option<Span> => {
+  const closing = Match.value(Str.endsWith(COMMENT_BOGUS_CLOSE)(raw)).pipe(
+    Match.when(true, () => COMMENT_BOGUS_CLOSE.length),
+    Match.when(false, () => START),
+    Match.exhaustive,
+  );
+  const contentEnd = bounded.end - closing;
+  const contentStart = Option.match(Str.indexOf(data)(raw), {
+    onNone: () => contentEnd - data.length,
+    onSome: (at) => bounded.start + at,
+  });
+  const end = Math.min(contentStart + data.length, contentEnd);
+  if (end <= contentStart) {
+    return Option.none();
+  }
+  return Option.some({ start: contentStart, end });
+};
+
 const commentUnit = (text: string, node: Node): readonly Unit[] => {
-  if (Str.isEmpty(commentData(node))) {
+  const data = commentData(node);
+  if (Str.isEmpty(data)) {
     return NO_UNITS;
   }
   const bounded = Option.match(locationOf(node), {
@@ -155,16 +190,15 @@ const commentUnit = (text: string, node: Node): readonly Unit[] => {
     onSome: ({ start, end }) => ({ start, end: Math.min(end, text.length) }),
   });
   const raw = Str.slice(bounded.start, bounded.end)(text);
-  const contentEnd = Match.value(Str.endsWith(COMMENT_CLOSE)(raw)).pipe(
-    Match.when(true, () => bounded.end - COMMENT_CLOSE.length),
-    Match.when(false, () => bounded.end),
+  const span = Match.value(Str.startsWith(COMMENT_OPEN)(raw)).pipe(
+    Match.when(true, () => normalCommentSpan(bounded, raw)),
+    Match.when(false, () => bogusCommentSpan(bounded, raw, data)),
     Match.exhaustive,
   );
-  const contentStart = bounded.start + COMMENT_OPEN;
-  if (contentEnd <= contentStart) {
-    return NO_UNITS;
-  }
-  return [{ kind: "prose", start: contentStart, end: contentEnd }];
+  return Option.match(span, {
+    onNone: () => NO_UNITS,
+    onSome: ({ start, end }) => [{ kind: "prose", start, end }],
+  });
 };
 
 const textUnits = (

@@ -603,6 +603,22 @@ layer(fixtureLayer)("dependencyEntries manifests", (it) => {
   );
 });
 
+/** @hime5 repo-kit.test.package-dependencies.jsx-main */
+const readsJsxMainDeclarations = Effect.gen(function* readsJsxMainDeclarations() {
+  const manifestText0 = yield* manifest({ dependencies: { ui: "1.0.0" } });
+  const manifestText1 = yield* manifest({ main: "./index.jsx" });
+  const packageDirectory = yield* directoryWith({
+    "package.json": manifestText0,
+    "node_modules/ui/package.json": manifestText1,
+    "node_modules/ui/index.d.ts": EMPTY_DECLARATIONS,
+  });
+  const found = yield* relativeEntries(packageDirectory);
+
+  expect(found).toStrictEqual([
+    { specifier: "ui", declarationsPath: "node_modules/ui/index.d.ts" },
+  ]);
+});
+
 layer(fixtureLayer)("dependencyEntries fallbacks", (it) => {
   it.effect(
     "falls back to the runtime target when the types target is listed first and missing",
@@ -610,4 +626,6 @@ layer(fixtureLayer)("dependencyEntries fallbacks", (it) => {
   );
 
   it.effect("reads extensionless main and types paths", () => readsExtensionlessMainAndTypes);
+
+  it.effect("reads the declarations beside a jsx main", () => readsJsxMainDeclarations);
 });

@@ -40,9 +40,7 @@ export default defineConfig({
   },
   run: { cache: { remote: { url: "https://task-cache.masseater.dev/projects" } } },
   test: {
-    projects: [
-      { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
-    ],
+    projects: [{ test: { name: "actions", root: ".github/shared-actions" } }],
   },
   gitHooks: {
     "pre-commit": ["GOMEMLIMIT=4GiB vp staged", "vp exec msch --staged"],

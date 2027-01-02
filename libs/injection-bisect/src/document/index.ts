@@ -1,5 +1,5 @@
 export { NO_DECODED, decodedTextIn } from "./decoded.ts";
-export { gathered, placedIn, splitOver, wordyGapsIn } from "./gaps.ts";
+export { gathered, leftoverGapsIn, placedIn, splitOver, wordyGapsIn } from "./gaps.ts";
 export type { Document, Parser, Reader, Span, Unreadable } from "./parser.ts";
 export { DEFAULT_PARSERS, htmlParser, parsersWith } from "./parse-formats/index.ts";
 export { partsOf, unlocatedSpan } from "./parts.ts";

@@ -69,6 +69,23 @@ const rules = usageMeter(import.meta.url).rules({ rule: { meta, create: (context
 if (rules.rule.meta !== meta || rules.rule.create(7).context !== 7) process.exitCode = 1;
 `;
 
+/** @hime5 node-repo.test.usage.meter.hooks-program */
+const HOOKS = `
+import { usageMeter } from "${METER}";
+const meta = { type: "problem" };
+const rule = {
+  meta,
+  create: () => "create",
+  createOnce: () => "createOnce",
+  check: () => "check",
+  linter: () => "linter",
+  fixer: () => "fixer",
+};
+const rules = usageMeter(import.meta.url).rules({ hooks: rule });
+const returned = ["create", "createOnce", "check", "linter", "fixer"].map((name) => rules.hooks[name]());
+if (rules.hooks.meta !== meta || returned.join(",") !== "create,createOnce,check,linter,fixer") process.exitCode = 1;
+`;
+
 const checked = (
   program: string,
   check: (tallies: readonly (readonly Tally[])[]) => void,
@@ -148,4 +165,20 @@ test("a meter with a name instead of a URL does not drop other meters' counts", 
 test("wrapped rules keep their meta and return what the rule returns", () =>
   checked(KEEPING, (tallies) => {
     expect(tallies).toHaveLength(ONE_FILE);
+  }));
+
+test("counts every hook of a rule and returns what each hook returns", () =>
+  checked(HOOKS, (tallies) => {
+    expect(tallies).toHaveLength(ONE_FILE);
+
+    const counts = pipe(
+      tallies,
+      Arr.flatten,
+      Arr.map(({ kind, name, calls }) => [`${kind}:${name}`, calls] as const),
+      Rec.fromEntries,
+    );
+
+    expect(counts).toStrictEqual({
+      "rule:hooks": 5,
+    });
   }));

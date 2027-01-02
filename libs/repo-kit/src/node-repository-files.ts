@@ -85,6 +85,9 @@ const RECORD_SEPARATOR_COUNT = 1;
 /** @hime5 repo-kit.node-repository-files.success */
 const SUCCESS = 0;
 
+/** @hime5 repo-kit.node-repository-files.no-ignored-path */
+const NO_IGNORED_PATH = 1;
+
 /** @hime5 repo-kit.node-repository-files.git-directory */
 const GIT_DIRECTORY = ".git";
 
@@ -150,23 +153,127 @@ const gitListings = Effect.gen(function* gitListings() {
       Effect.tapError(noted),
       Effect.orElseSucceed(() => false),
     );
-  const listed: GitRequest<readonly string[]> = Effect.fn(function* listed(root, args) {
-    const answer = yield* gitAnswer(root, args);
-    if (answer.code === SUCCESS) {
-      return pathsIn(answer.text, "\0");
-    }
+  const insideRepository = Effect.fn(function* insideRepository(root: string) {
     const directory = resolve(root);
     const above = yield* Effect.filter(
       pipe([directory, ...ancestors(directory)], Arr.filter(Str.isNonEmpty)),
       isRepository,
     );
-    if (Arr.isReadonlyArrayEmpty(above)) {
+    return Arr.isReadonlyArrayNonEmpty(above);
+  });
+  const listed: GitRequest<readonly string[]> = Effect.fn(function* listed(root, args) {
+    const answer = yield* gitAnswer(root, args);
+    if (answer.code === SUCCESS) {
+      return pathsIn(answer.text, "\0");
+    }
+    if (!(yield* insideRepository(root))) {
       return [];
     }
     return yield* Effect.die(`git ${Arr.join(args, " ")} in ${root}: ${answer.reason}`);
   });
-  return listed;
+  return { insideRepository, listed };
 });
+
+const gitTextOrEmptyOf =
+  (gitAnswer: GitRequest<GitAnswer>, insideRepository: (root: string) => Effect.Effect<boolean>) =>
+  (
+    root: string,
+    args: readonly string[],
+    isEmpty: Effect.Effect<boolean>,
+  ): Effect.Effect<Option.Option<string>> =>
+    gitAnswer(root, args).pipe(
+      Effect.flatMap((answer) => {
+        if (answer.code === SUCCESS) {
+          return Effect.succeedSome(answer.text);
+        }
+        return insideRepository(root).pipe(
+          Effect.flatMap((inside) => {
+            if (!inside) {
+              return Effect.succeedNone;
+            }
+            return isEmpty.pipe(
+              Effect.flatMap((empty) => {
+                if (empty) {
+                  return Effect.succeedNone;
+                }
+                return Effect.die(`git ${Arr.join(args, " ")} in ${root}: ${answer.reason}`);
+              }),
+            );
+          }),
+        );
+      }),
+    );
+
+const gitWorksOf =
+  (gitAnswer: GitRequest<GitAnswer>) =>
+  (root: string): Effect.Effect<boolean> =>
+    gitAnswer(root, ["rev-parse", "--git-dir"]).pipe(Effect.map(({ code }) => code === SUCCESS));
+
+const gitHasCommitOf =
+  (gitAnswer: GitRequest<GitAnswer>) =>
+  (root: string, revision: string): Effect.Effect<boolean> =>
+    gitAnswer(root, ["rev-parse", "--verify", `${revision}^{commit}`]).pipe(
+      Effect.map(({ code }) => code === SUCCESS),
+    );
+
+const headCommitOf = Effect.fn(function* headCommitOf(
+  gitAnswer: GitRequest<GitAnswer>,
+  root: string,
+) {
+  const works = yield* gitWorksOf(gitAnswer)(root);
+  if (!works) {
+    return Option.none<boolean>();
+  }
+  const head = yield* gitHasCommitOf(gitAnswer)(root, "HEAD");
+  return Option.some(head);
+});
+
+const commitMessagesEmptyOf =
+  (gitAnswer: GitRequest<GitAnswer>) =>
+  (root: string, revision: string): Effect.Effect<boolean> =>
+    headCommitOf(gitAnswer, root).pipe(
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.succeed(false),
+          onSome: (head) => {
+            if (!head) {
+              return Effect.succeed(true);
+            }
+            if (revision === "HEAD") {
+              return Effect.succeed(false);
+            }
+            return gitHasCommitOf(gitAnswer)(root, revision).pipe(Effect.map((has) => !has));
+          },
+        }),
+      ),
+    );
+
+const historyEmptyOf =
+  (gitAnswer: GitRequest<GitAnswer>) =>
+  (root: string): Effect.Effect<boolean> =>
+    commitMessagesEmptyOf(gitAnswer)(root, "HEAD");
+
+const ignoredPathsOf =
+  (
+    gitAnswer: GitRequest<GitAnswer>,
+    insideRepository: (root: string) => Effect.Effect<boolean>,
+  ): RepositoryFiles["Service"]["ignoredPaths"] =>
+  (root, paths) =>
+    gitAnswer(root, ["check-ignore", "-z", "--stdin"], Arr.join(paths, "\0")).pipe(
+      Effect.flatMap((answer) => {
+        if (answer.code === SUCCESS || answer.code === NO_IGNORED_PATH) {
+          return Effect.succeed(pathsIn(answer.text, "\0"));
+        }
+        return insideRepository(root).pipe(
+          Effect.flatMap((inside) => {
+            if (inside) {
+              return Effect.die(`git check-ignore -z --stdin in ${root}: ${answer.reason}`);
+            }
+            return Effect.succeed(pathsIn(answer.text, "\0"));
+          }),
+        );
+      }),
+    );
 
 const linkName = (entry: string): readonly string[] => {
   if (!Str.startsWith(SYMLINK_MODE_PREFIX)(entry)) {
@@ -249,9 +356,19 @@ const gitFiles =
 
 const gitHistory = (
   gitText: GitRequest<Option.Option<string>>,
+  gitTextOrEmpty: (
+    root: string,
+    args: readonly string[],
+    isEmpty: Effect.Effect<boolean>,
+  ) => Effect.Effect<Option.Option<string>>,
+  commitMessagesEmpty: (root: string, revision: string) => Effect.Effect<boolean>,
 ): Pick<RepositoryFiles["Service"], "commitMessages" | "committedAt"> => ({
   commitMessages: (root, revision) =>
-    gitText(root, ["log", `${revision}..HEAD`, "--format=%B%x00"]).pipe(
+    gitTextOrEmpty(
+      root,
+      ["log", `${revision}..HEAD`, "--format=%B%x00"],
+      commitMessagesEmpty(root, revision),
+    ).pipe(
       Effect.map(
         Option.match({
           onNone: (): readonly string[] => [],
@@ -276,6 +393,7 @@ const gitHistory = (
 const gitOperations = (
   listed: GitRequest<readonly string[]>,
   gitText: GitRequest<Option.Option<string>>,
+  history: RepositoryFiles["Service"]["history"],
 ): Pick<
   RepositoryFiles["Service"],
   | "changedFiles"
@@ -305,7 +423,7 @@ const gitOperations = (
         Effect.map(Option.map(Str.trim)),
         Effect.map(Option.filter(Str.isNonEmpty)),
       ),
-    history: (root) => gitText(root, HISTORY_ARGS).pipe(Effect.map(Option.getOrElse(() => ""))),
+    history,
     changedFiles: (root, revision) =>
       listed(root, ["diff", "--name-only", "--no-renames", "-z", revision]),
     readAtRevision: (root, revision, name) => gitText(root, ["show", `${revision}:${name}`]),
@@ -318,22 +436,24 @@ const gitOperations = (
 /** @hime5 repo-kit.node-repository-files.git-files */
 const gitRepository = Effect.gen(function* gitRepository() {
   const gitAnswer = yield* gitAnswers;
-  const listed = yield* gitListings;
+  const { insideRepository, listed } = yield* gitListings;
   const gitText: GitRequest<Option.Option<string>> = (root, args) =>
     gitAnswer(root, args).pipe(Effect.map(textOf));
+  const gitTextOrEmpty = gitTextOrEmptyOf(gitAnswer, insideRepository);
+  const history: RepositoryFiles["Service"]["history"] = (root) =>
+    gitTextOrEmpty(root, HISTORY_ARGS, historyEmptyOf(gitAnswer)(root)).pipe(
+      Effect.map(Option.getOrElse(() => "")),
+    );
   const generatedFiles: RepositoryFiles["Service"]["generatedFiles"] = (root) =>
     gitFiles(listed)(root, ["--", GENERATED_PATHSPEC]).pipe(
       Effect.map(Arr.map((file) => join(root, file))),
     );
-  const ignoredPaths: RepositoryFiles["Service"]["ignoredPaths"] = (root, paths) =>
-    gitAnswer(root, ["check-ignore", "-z", "--stdin"], Arr.join(paths, "\0")).pipe(
-      Effect.map(({ text }) => pathsIn(text, "\0")),
-    );
+  const ignoredPaths = ignoredPathsOf(gitAnswer, insideRepository);
   return {
     generatedFiles,
     ignoredPaths,
-    ...gitOperations(listed, gitText),
-    ...gitHistory(gitText),
+    ...gitOperations(listed, gitText, history),
+    ...gitHistory(gitText, gitTextOrEmpty, commitMessagesEmptyOf(gitAnswer)),
     gitOutput: gitText,
   };
 });

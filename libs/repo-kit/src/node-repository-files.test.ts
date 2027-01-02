@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Cause, Effect, Exit, Layer, Option, Order } from "effect";
+import { Array as Arr, Cause, Effect, Exit, Layer, Option, Order, String as Str } from "effect";
 import { ChildProcess } from "effect/process";
 import { expect } from "vite-plus/test";
 
@@ -194,6 +194,98 @@ layer(fixtureLayer)("ignored paths", (ignored) => {
   ignored.effect(
     "come back unquoted when they hold newlines, quotes, tabs and spaces",
     () => namesIgnoredPathsWithSymbols,
+  );
+});
+
+const brokenConfigRoot = Effect.fn(function* brokenConfigRoot() {
+  const fixtures = yield* FixtureFiles;
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({ ".gitignore": "*.log\n", "a.log": "x\n" });
+  yield* fixtures.writeFile(files.join(root, ".git/config"), "[broken\n");
+  return root;
+});
+
+/** @hime5 repo-kit.node-repository-files-test.fails-ignored-paths-with-git */
+const failsIgnoredPathsWithGit = Effect.gen(function* failsIgnoredPathsWithGit() {
+  const files = yield* RepositoryFiles;
+  const root = yield* brokenConfigRoot();
+  const ignored = yield* Effect.exit(files.ignoredPaths(root, ["a.log"]));
+  const reason = Exit.match(ignored, { onFailure: Cause.pretty, onSuccess: String });
+
+  expect(Str.includes("bad config")(reason)).toBe(true);
+});
+
+/** @hime5 repo-kit.node-repository-files-test.fails-history-with-git */
+const failsHistoryWithGit = Effect.gen(function* failsHistoryWithGit() {
+  const files = yield* RepositoryFiles;
+  const root = yield* brokenConfigRoot();
+  const messages = yield* Effect.exit(files.commitMessages(root, "HEAD"));
+  const history = yield* Effect.exit(files.history(root));
+  const messageReason = Exit.match(messages, { onFailure: Cause.pretty, onSuccess: String });
+  const historyReason = Exit.match(history, { onFailure: Cause.pretty, onSuccess: String });
+
+  expect({
+    messages: Str.includes("bad config")(messageReason),
+    history: Str.includes("bad config")(historyReason),
+  }).toStrictEqual({ messages: true, history: true });
+});
+
+/** @hime5 repo-kit.node-repository-files-test.keeps-empty-outside-repository */
+const keepsEmptyOutsideRepository = Effect.gen(function* keepsEmptyOutsideRepository() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({ "package.json": "{}\n" });
+  const ignored = yield* files.ignoredPaths(root, ["a.log"]);
+  const messages = yield* files.commitMessages(root, "HEAD");
+  const history = yield* files.history(root);
+
+  expect({ ignored, messages, history }).toStrictEqual({ ignored: [], messages: [], history: "" });
+});
+
+/** @hime5 repo-kit.node-repository-files-test.keeps-empty-without-commits */
+const keepsEmptyWithoutCommits = Effect.gen(function* keepsEmptyWithoutCommits() {
+  const fixtures = yield* FixtureFiles;
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({ "a.txt": "1\n" });
+  yield* fixtures.commitAll(root);
+  const messages = yield* files.commitMessages(root, "HEAD");
+  const history = yield* files.history(root);
+
+  expect({ messages, history }).toStrictEqual({ messages: [], history: "" });
+});
+
+/** @hime5 repo-kit.node-repository-files-test.keeps-empty-for-missing-base-revision */
+const keepsEmptyForMissingBaseRevision = Effect.gen(function* keepsEmptyForMissingBaseRevision() {
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({ "a.txt": "1\n" });
+  const messages = yield* files.commitMessages(root, "HEAD~2");
+
+  expect(messages).toStrictEqual([]);
+});
+
+layer(fixtureLayer)("git failures", (git) => {
+  git.effect(
+    "fails ignoredPaths when Git fails inside a repository",
+    () => failsIgnoredPathsWithGit,
+  );
+
+  git.effect(
+    "fails commitMessages and history when Git fails inside a repository",
+    () => failsHistoryWithGit,
+  );
+
+  git.effect(
+    "keeps ignoredPaths, commitMessages and history empty outside a repository",
+    () => keepsEmptyOutsideRepository,
+  );
+
+  git.effect(
+    "keeps commitMessages and history empty in a repository without commits",
+    () => keepsEmptyWithoutCommits,
+  );
+
+  git.effect(
+    "keeps commitMessages empty when the base revision does not exist",
+    () => keepsEmptyForMissingBaseRevision,
   );
 });
 

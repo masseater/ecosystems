@@ -37,6 +37,9 @@ const SCORE_VERY_HIGH = 0.95;
 /** @hime5 web-vitals-flow.test.metrics.score-perfect */
 const SCORE_PERFECT = 1;
 
+/** @hime5 web-vitals-flow.test.metrics.score-truncating */
+const SCORE_TRUNCATING = 0.29;
+
 /** @hime5 web-vitals-flow.test.metrics.flow-result */
 const FlowResultSchema = Schema.declare(
   (value): value is FlowResult =>
@@ -124,6 +127,37 @@ test("flags a metric whose median score is below the passing score", () => {
   });
 });
 
+test("truncates the median score below the passing score for an even number of runs", () => {
+  const nearlyPassing = flowOf([lcpStep("a", LCP_AVERAGE, SCORE_NEARLY_PASSING)]);
+  const passing = flowOf([lcpStep("a", LCP_SLOW, SCORE_PASSING)]);
+
+  expect(summarizeOf([nearlyPassing, passing])).toStrictEqual({
+    table: "a\n  LCP     2500ms   score 0.89",
+    findings: [
+      {
+        rule: "web-vitals-flow/lcp",
+        file: "a",
+        message: "LCP 2500ms scored 0.89, below the passing score 0.90",
+      },
+    ],
+  });
+});
+
+test("truncates a score to two decimal places without losing a floating point step", () => {
+  const below = flowOf([lcpStep("a", LCP_FAST, SCORE_TRUNCATING)]);
+
+  expect(summarizeOf([below])).toStrictEqual({
+    table: "a\n  LCP     1000ms   score 0.29",
+    findings: [
+      {
+        rule: "web-vitals-flow/lcp",
+        file: "a",
+        message: "LCP 1000ms scored 0.29, below the passing score 0.90",
+      },
+    ],
+  });
+});
+
 test("does not flag non-core metrics below the passing score", () => {
   const step = {
     name: "input",
@@ -189,6 +223,43 @@ test("reports a navigation step that has no value for a loading metric", () => {
         rule: "web-vitals-flow/load",
         file: "load x",
         message: "cumulative-layout-shift was not measured: it has no value",
+      },
+    ],
+  });
+});
+
+test("reports the reason of a navigation loading metric that Lighthouse could not measure", () => {
+  const navigation = {
+    result: {
+      name: "flow",
+      steps: [
+        {
+          name: "load x",
+          lhr: {
+            gatherMode: "navigation",
+            audits: {
+              "largest-contentful-paint": {
+                numericValue: LCP_FAST,
+                score: SCORE_PERFECT,
+              },
+              "cumulative-layout-shift": {
+                errorMessage: "No layout shift data was collected",
+              },
+            },
+          },
+        },
+      ],
+    },
+    gaps: [],
+  };
+
+  expect(summarizeOf([navigation])).toStrictEqual({
+    table: "load x\n  LCP     1000ms   score 1.00",
+    findings: [
+      {
+        rule: "web-vitals-flow/load",
+        file: "load x",
+        message: "cumulative-layout-shift was not measured: No layout shift data was collected",
       },
     ],
   });

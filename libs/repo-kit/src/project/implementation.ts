@@ -12,6 +12,9 @@ const SOURCE_ENTRY = "src";
 /** @hime5 repo-kit.implementation.lower-layers */
 const LOWER_LAYERS = ["entities", "shared"] as const;
 
+/** @hime5 repo-kit.implementation.feature-layer */
+const FEATURE_LAYER = "features";
+
 /** @hime5 repo-kit.implementation.path-separator */
 const PATH_SEPARATOR = "/";
 
@@ -29,22 +32,64 @@ const walked = Effect.fn(function* walked(
   );
 });
 
-const sourceFiles = Effect.fn(function* sourceFiles(root: string, moduleDirectory: string) {
+const sliceDirectoryOf = (
+  files: RepositoryFiles["Service"],
+  root: string,
+  moduleFile: string,
+): string => {
+  const source = files.join(root, SOURCE_ENTRY);
+  const segments = Str.split(files.relative(source, moduleFile), PATH_SEPARATOR);
+  return Arr.matchLeft(segments, {
+    onEmpty: () => source,
+    onNonEmpty: (first, rest) => {
+      if (first !== FEATURE_LAYER) {
+        return source;
+      }
+      return Arr.matchLeft(rest, {
+        onEmpty: () => source,
+        onNonEmpty: (slice, below) => {
+          if (Arr.isReadonlyArrayNonEmpty(below)) {
+            return files.join(source, FEATURE_LAYER, slice);
+          }
+          return source;
+        },
+      });
+    },
+  });
+};
+
+const bundleRootOf = (
+  files: RepositoryFiles["Service"],
+  root: string,
+  moduleFile: string,
+): string => {
+  const segments = Str.split(files.relative(root, moduleFile), PATH_SEPARATOR);
+  return Arr.matchLeft(segments, {
+    onEmpty: () => root,
+    onNonEmpty: (first, rest) => {
+      if (Arr.isReadonlyArrayNonEmpty(rest)) {
+        return files.join(root, first);
+      }
+      return root;
+    },
+  });
+};
+
+const sourceFiles = Effect.fn(function* sourceFiles(root: string, moduleFile: string) {
   const files = yield* RepositoryFiles;
   const source = files.join(root, SOURCE_ENTRY);
   const layers = pipe(
     LOWER_LAYERS,
     Arr.map((layer) => files.join(source, layer)),
   );
-  const nested = yield* Effect.forEach([files.dirname(moduleDirectory), ...layers], walked, {
-    concurrency: 1,
-  });
-  return Arr.flatten(nested);
+  const directories = [sliceDirectoryOf(files, root, moduleFile), ...layers];
+  const nested = yield* Effect.forEach(directories, walked, { concurrency: 1 });
+  return Arr.dedupe(Arr.flatten(nested));
 });
 
-const bundleParts = Effect.fn(function* bundleParts(root: string, moduleDirectory: string) {
+const bundleParts = Effect.fn(function* bundleParts(root: string, moduleFile: string) {
   const files = yield* RepositoryFiles;
-  const bundled = yield* walked(moduleDirectory);
+  const bundled = yield* walked(bundleRootOf(files, root, moduleFile));
   return { listed: [files.join(root, PACKAGE_JSON_FILE), ...bundled], installed: NOT_INSTALLED };
 });
 
@@ -63,8 +108,8 @@ const linkedSources = Effect.fn(function* linkedSources(root: string) {
   return Arr.flatten(linked);
 });
 
-const sourceParts = Effect.fn(function* sourceParts(root: string, moduleDirectory: string) {
-  const own = yield* sourceFiles(root, moduleDirectory);
+const sourceParts = Effect.fn(function* sourceParts(root: string, moduleFile: string) {
+  const own = yield* sourceFiles(root, moduleFile);
   const linked = yield* linkedSources(root);
   const installed = yield* installedPackages(root, root);
   return { listed: [...own, ...linked], installed };
@@ -74,13 +119,12 @@ const sourceParts = Effect.fn(function* sourceParts(root: string, moduleDirector
 export const implementationOf = Effect.fn(function* implementationOf(moduleFile: string) {
   const files = yield* RepositoryFiles;
   const root = yield* manifestDirectoryOf(moduleFile);
-  const moduleDirectory = files.dirname(moduleFile);
   const fromSource = Str.startsWith(`${files.join(root, SOURCE_ENTRY)}${PATH_SEPARATOR}`)(
-    moduleDirectory,
+    moduleFile,
   );
   const parts = yield* Bool.match(fromSource, {
-    onFalse: () => bundleParts(root, moduleDirectory),
-    onTrue: () => sourceParts(root, moduleDirectory),
+    onFalse: () => bundleParts(root, moduleFile),
+    onTrue: () => sourceParts(root, moduleFile),
   });
   return {
     files: pipe(

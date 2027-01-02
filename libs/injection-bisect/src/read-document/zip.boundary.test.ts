@@ -18,6 +18,12 @@ const EOCD_SIZE = 22;
 /** @hime5 injection-bisect.test.zip.eocd-comment-offset */
 const EOCD_COMMENT_LENGTH_OFFSET = 20;
 
+/** @hime5 injection-bisect.test.zip.one-entry */
+const ONE_ENTRY = 1;
+
+/** @hime5 injection-bisect.test.zip.fake-trailing-extra */
+const FAKE_TRAILING_EXTRA = 8;
+
 /** @hime5 injection-bisect.test.zip.eocd-entries-offset */
 const EOCD_ENTRIES_OFFSET = 8;
 
@@ -380,6 +386,55 @@ test("keeps reading an archive with trailing data after the end record", () =>
       const text = yield* textOf(withTrailing(zip, new TextEncoder().encode("trailing")));
 
       expect(text).toStrictEqual(EXPECTED_TEXT);
+    }),
+  ));
+
+test("reads an archive followed by a fake end record", () =>
+  Effect.runPromise(
+    Effect.gen(function* ignoresFakeEnd() {
+      const zip = yield* zipOf([Zip.file("notes.txt", "The last sentence.")]);
+      const fake = new Uint8Array(EOCD_SIZE);
+      new DataView(fake.buffer).setUint32(START, EOCD_SIGNATURE, true);
+      const text = yield* textOf(withTrailing(zip, fake));
+
+      expect(text).toStrictEqual(EXPECTED_TEXT);
+    }),
+  ));
+
+test("reads an archive followed by trailing data that starts with an end signature", () =>
+  Effect.runPromise(
+    Effect.gen(function* ignoresPartialEnd() {
+      const zip = yield* zipOf([Zip.file("notes.txt", "The last sentence.")]);
+      const trailing = new Uint8Array(EOCD_SIZE + FAKE_TRAILING_EXTRA);
+      new DataView(trailing.buffer).setUint32(START, EOCD_SIGNATURE, true);
+      const text = yield* textOf(withTrailing(zip, trailing));
+
+      expect(text).toStrictEqual(EXPECTED_TEXT);
+    }),
+  ));
+
+test("reads an archive followed by a fake end record with entries", () =>
+  Effect.runPromise(
+    Effect.gen(function* ignoresFakeEntries() {
+      const zip = yield* zipOf([Zip.file("notes.txt", "The last sentence.")]);
+      const fake = new Uint8Array(EOCD_SIZE);
+      const view = new DataView(fake.buffer);
+      view.setUint32(START, EOCD_SIGNATURE, true);
+      view.setUint16(EOCD_TOTAL_ENTRIES_OFFSET, ONE_ENTRY, true);
+      const text = yield* textOf(withTrailing(zip, fake));
+
+      expect(text).toStrictEqual(EXPECTED_TEXT);
+    }),
+  ));
+
+test("reads an empty zip that holds only the end record", () =>
+  Effect.runPromise(
+    Effect.gen(function* emptyZip() {
+      const bytes = new Uint8Array(EOCD_SIZE);
+      new DataView(bytes.buffer).setUint32(START, EOCD_SIGNATURE, true);
+      const document = yield* readDocument({ bytes, name: "empty.zip" });
+
+      expect(document).toStrictEqual({ text: "", format: "markdown" });
     }),
   ));
 

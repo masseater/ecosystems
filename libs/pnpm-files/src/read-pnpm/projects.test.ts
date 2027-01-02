@@ -13,6 +13,7 @@ const findsProjects = Effect.gen(function* findsProjects() {
     "package.json": '{"name":"root","private":true}\n',
     "packages/a/package.json": '{"name":"alpha"}\n',
     "packages/b/package.json": '{"name":"beta"}\n',
+    "other/c/package.json": '{"name":"gamma"}\n',
   };
   yield* Effect.forEach(
     Rec.toEntries(files),

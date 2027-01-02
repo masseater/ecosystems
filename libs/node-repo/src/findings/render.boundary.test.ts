@@ -86,3 +86,24 @@ layer(nodeServices)("a finding with an excerpt", (it) => {
     }).pipe(Effect.scoped),
   );
 });
+
+layer(nodeServices)("a finding with length 0", (it) => {
+  it.effect("underlines at least one character", () =>
+    Effect.gen(function* zeroLength() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.writeFileString(`${root}/notes.ts`, "const a = 1;\n");
+      const output = yield* renderFindings(root, [
+        { ...FINDING, file: "notes.ts", line: 1, column: 7, length: 0 },
+      ]);
+
+      expect(Str.split(output, "\n")).toStrictEqual([
+        "  × name: Name it.",
+        "    ╭─[notes.ts:1:7]",
+        "  1 │ const a = 1;",
+        "    ·       ─",
+        "    ╰────",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+});

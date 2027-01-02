@@ -1,4 +1,4 @@
-import { Array as Arr, Function as Fn, Option, pipe } from "effect";
+import { Array as Arr, Function as Fn, Option, Schema, pipe } from "effect";
 import { IndexKind } from "tsrs/sync";
 import type { Checker, Type } from "tsrs/sync";
 
@@ -7,6 +7,9 @@ import type { LiteralValue, Vocabulary } from "./vocabulary.ts";
 
 /** @hime5 repo-kit.values.minimum-set-size */
 const MINIMUM_SET_SIZE = 2;
+
+/** @hime5 repo-kit.values.json-string */
+const JsonString = Schema.fromJsonString(Schema.String);
 
 /** @hime5 repo-kit.values.data-first-arity */
 const DATA_FIRST_ARITY = 2;
@@ -126,7 +129,7 @@ export const sameValues: {
 
 const valueText = (value: LiteralValue): string => {
   if (typeof value === "string") {
-    return `"${value}"`;
+    return Option.getOrElse(Schema.encodeOption(JsonString)(value), () => value);
   }
   return String(value);
 };

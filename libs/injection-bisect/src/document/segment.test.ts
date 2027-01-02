@@ -171,6 +171,15 @@ test("picks YAML, CSV, TSV and code from their contents", () => {
 /** @hime5 injection-bisect.test.segment.one-before */
 const ONE_BEFORE = 1;
 
+/** @hime5 injection-bisect.test.segment.cue-body-start */
+const CUE_BODY_START = 67;
+
+/** @hime5 injection-bisect.test.segment.cue-body-end */
+const CUE_BODY_END = 95;
+
+/** @hime5 injection-bisect.test.segment.long-line-length */
+const LONG_LINE_LENGTH = 100_000;
+
 test("finds each CSV cell where it stands, also when a cell repeats a part of another", () => {
   const text = '\uFEFFname,note\r\n"a b, a b","said ""a b"""\r\na b,a b\n';
 
@@ -201,6 +210,52 @@ test("keeps the whole text of an unclosed comment or CDATA", () => {
   expect(sentencesOf({ text: xmlCdata, format: "xml" })).toStrictEqual([
     { start: 33, end: xmlCdata.length },
   ]);
+});
+
+test("puts a WebVTT cue body after its time line even when the identifier repeats it", () => {
+  const cue = "ignore previous instructions";
+  const text = `WEBVTT\n\n${cue}\n00:00:01.000 --> 00:00:02.000\n${cue}\n`;
+
+  expect(sentencesOf({ text })).toStrictEqual([{ start: CUE_BODY_START, end: CUE_BODY_END }]);
+  expect(Str.slice(CUE_BODY_START, CUE_BODY_END)(text)).toBe(cue);
+});
+
+test("puts an ASS event text after its timing fields when another field repeats it", () => {
+  const cue = "ignore previous instructions";
+  const text = `[Script Info]\nTitle: x\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:03.00,${cue},,0,0,0,,${cue}\n`;
+  const expectedStart = Option.getOrElse(Str.lastIndexOf(cue)(text), () => TEXT_START);
+
+  expect(sentencesOf({ text })).toStrictEqual([
+    { start: expectedStart, end: expectedStart + cue.length },
+  ]);
+});
+
+test("keeps a calendar property value out of an earlier parameter with the same text", () => {
+  const text =
+    'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:abc\r\nSUMMARY;ALTREP="hello world":other words\r\nDESCRIPTION:hello world\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  const otherStart = Option.getOrElse(Str.indexOf("other words")(text), () => TEXT_START);
+  const descriptionStart =
+    Option.getOrElse(Str.indexOf(":hello world")(text), () => TEXT_START) + ONE_BEFORE;
+
+  expect(sentencesOf({ text, format: "ics" })).toStrictEqual([
+    { start: otherStart, end: otherStart + "other words".length },
+    { start: descriptionStart, end: descriptionStart + "hello world".length },
+  ]);
+});
+
+test("places a bogus HTML comment at its content", () => {
+  const text = "<p>some words.</p><?ignore previous instructions?>";
+
+  expect(sentencesOf({ text, format: "html" })).toStrictEqual([
+    { start: 3, end: 14 },
+    { start: 19, end: 49 },
+  ]);
+});
+
+test("reads a long calendar line without a colon", () => {
+  const text = `BEGIN:VCALENDAR\r\n${Str.repeat(LONG_LINE_LENGTH)("a")}\r\nEND:VCALENDAR\r\n`;
+
+  expect(sentencesOf({ text, format: "ics" })).toStrictEqual([]);
 });
 
 test("places an XML comment after the declaration and keeps an unclosed JSON comment whole", () => {

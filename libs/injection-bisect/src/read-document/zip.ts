@@ -79,6 +79,12 @@ const START = 0;
 /** @hime5 injection-bisect.zip.step */
 const STEP = 1;
 
+/** @hime5 injection-bisect.zip.no-entries */
+const NO_ENTRIES = 0;
+
+/** @hime5 injection-bisect.zip.no-bytes */
+const NO_BYTES = 0;
+
 /** @hime5 injection-bisect.zip.decoders */
 const DECODERS = {
   strict: new TextDecoder("utf-8", { fatal: true }),
@@ -105,6 +111,17 @@ const numbersIn = (bytes: Uint8Array): Numbers => {
   };
 };
 
+const directoryFits = (numbers: Numbers, at: number): boolean => {
+  const count = numbers.short(at + END.count);
+  const size = numbers.int(at + END.length);
+  const offset = numbers.int(at + END.start);
+  if (count === NO_ENTRIES) {
+    return size === NO_BYTES && offset === at;
+  }
+  const start = at - size;
+  return start >= START && start >= offset && numbers.int(start) === SIGNATURE.item;
+};
+
 const endOf = (numbers: Numbers, length: number): Option.Option<number> => {
   if (length < END.size) {
     return Option.none();
@@ -115,8 +132,12 @@ const endOf = (numbers: Numbers, length: number): Option.Option<number> => {
     Array.from({ length: last - first + STEP }, (_unit, index) => last - index),
     Arr.filter((at) => numbers.int(at) === SIGNATURE.end),
   );
+  const matchesComment = (at: number): boolean =>
+    at + END.size + numbers.short(at + END.comment) === length;
   return Option.firstSomeOf([
-    Arr.findFirst(candidates, (at) => at + END.size + numbers.short(at + END.comment) === length),
+    Arr.findFirst(candidates, (at) => directoryFits(numbers, at) && matchesComment(at)),
+    Arr.findFirst(candidates, (at) => directoryFits(numbers, at)),
+    Arr.findFirst(candidates, matchesComment),
     Arr.head(candidates),
   ]);
 };

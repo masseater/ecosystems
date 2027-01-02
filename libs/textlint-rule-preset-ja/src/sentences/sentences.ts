@@ -10,8 +10,13 @@ import type {
 
 import type { Morpheme, Tokenizer } from "#/morphemes/index.ts";
 
+/** @hime5 textlint-rule-preset-ja.sentences.sentence-terminators */
+export const SENTENCE_TERMINATORS = ["。", "．", "！", "？"] as const;
+
 /** @hime5 textlint-rule-preset-ja.sentences.split-options */
-const SPLIT_OPTIONS = { SeparatorParser: { separatorCharacters: ["。", "．", "！", "？"] } };
+const SPLIT_OPTIONS = {
+  SeparatorParser: { separatorCharacters: [...SENTENCE_TERMINATORS] },
+};
 
 /** @hime5 textlint-rule-preset-ja.sentences.paragraph */
 const PARAGRAPH = "Paragraph";

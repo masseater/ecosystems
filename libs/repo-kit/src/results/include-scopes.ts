@@ -20,11 +20,11 @@ const PATH_SEPARATOR = "/";
 /** @hime5 repo-kit.include-scopes.any-characters */
 const ANY_CHARACTERS = "*";
 
+/** @hime5 repo-kit.include-scopes.recursive-wildcard */
+const RECURSIVE_WILDCARD = "**";
+
 /** @hime5 repo-kit.include-scopes.any-character */
 const ANY_CHARACTER = "?";
-
-/** @hime5 repo-kit.include-scopes.extension-mark */
-const EXTENSION_MARK = ".";
 
 /** @hime5 repo-kit.include-scopes.answer-concurrency */
 const ANSWER_CONCURRENCY = 16;
@@ -73,24 +73,27 @@ const hasWildcard = (segment: string): boolean =>
 const wildcardProbe = (segments: readonly string[], index: number): AskedProbe => {
   const path = Arr.join(Arr.take(segments, index), PATH_SEPARATOR);
   const [, ...below] = Arr.drop(segments, index);
-  if (Arr.isReadonlyArrayNonEmpty(below)) {
+  if (Arr.isReadonlyArrayNonEmpty(below) || segments[index] === RECURSIVE_WILDCARD) {
     return { kind: PROBE_KIND.sources, path };
   }
   return { kind: PROBE_KIND.entries, path };
 };
 
-const askedForInclude = (path: string): AskedProbe => {
+const askedForInclude = Effect.fn(function* askedForInclude(
+  files: RepositoryFiles["Service"],
+  path: string,
+) {
   const segments = Str.split(path, PATH_SEPARATOR);
   const wildcard = Arr.findFirstIndex(segments, hasWildcard);
   if (Option.isSome(wildcard)) {
-    return wildcardProbe(segments, wildcard.value);
+    return [wildcardProbe(segments, wildcard.value)];
   }
-  const named = pipe(Arr.last(segments), Option.exists(Str.includes(EXTENSION_MARK)));
-  if (named) {
-    return { kind: PROBE_KIND.exists, path };
+  const directory = yield* files.isDirectory(path);
+  if (Option.exists(directory, (isDirectory) => isDirectory)) {
+    return [{ kind: PROBE_KIND.sources, path }];
   }
-  return { kind: PROBE_KIND.sources, path };
-};
+  return [{ kind: PROBE_KIND.exists, path }];
+});
 
 const includesOf = (
   specs: readonly ConfigSpecs[],
@@ -111,23 +114,28 @@ const includesOf = (
   return [files.resolve(files.dirname(leaf), DEFAULT_INCLUDE)];
 };
 
-const askedFor = (
+const askedFor = Effect.fn(function* askedFor(
   specs: readonly ConfigSpecs[],
   files: RepositoryFiles["Service"],
   leaf: string,
-): readonly AskedProbe[] => {
+) {
   const listed = pipe(
     specs,
     Arr.flatMap((each) => Option.getOrElse(each.files, (): readonly string[] => [])),
     Arr.map((path): AskedProbe => ({ kind: PROBE_KIND.exists, path })),
   );
-  const asked = [...pipe(includesOf(specs, files, leaf), Arr.map(askedForInclude)), ...listed];
+  const includes = yield* Effect.forEach(
+    includesOf(specs, files, leaf),
+    (path) => askedForInclude(files, path),
+    { concurrency: 1 },
+  );
+  const asked = [...Arr.flatten(includes), ...listed];
   const keyed = pipe(
     asked,
     Arr.map((probe) => [probeKeyOf(probe), probe] as const),
   );
   return [...new Map(keyed).values()];
-};
+});
 
 /** @hime5 repo-kit.include-scopes.scoped-probe */
 interface ScopedProbe {
@@ -150,10 +158,12 @@ const answered =
       );
     }
     return answerOf(files)(asked).pipe(
-      Effect.map((answer) => ({
-        probe: { ...asked, answer },
-        directories: [files.dirname(asked.path)],
-      })),
+      Effect.map((answer) => {
+        if (asked.kind === PROBE_KIND.entries) {
+          return { probe: { ...asked, answer }, directories: [asked.path] };
+        }
+        return { probe: { ...asked, answer }, directories: [files.dirname(asked.path)] };
+      }),
     );
   };
 
@@ -168,7 +178,8 @@ export const includeProbes = Effect.fn(function* includeProbes(
   if (Option.isNone(specs)) {
     return Option.none();
   }
-  const scoped = yield* Effect.forEach(askedFor(specs.value, files, leaf), answered(files), {
+  const asked = yield* askedFor(specs.value, files, leaf);
+  const scoped = yield* Effect.forEach(asked, answered(files), {
     concurrency: ANSWER_CONCURRENCY,
   });
   return Option.some({

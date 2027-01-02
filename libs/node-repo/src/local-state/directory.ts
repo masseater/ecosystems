@@ -2,14 +2,11 @@ import { Effect, FileSystem, Path, Predicate, Schedule } from "effect";
 import type { PlatformError, Scope } from "effect";
 
 import { lockOf } from "./lock.ts";
-import { placeOf } from "./place.ts";
+import { FILLING_EXTENSION, placeOf } from "./place.ts";
 import type { Place } from "./place.ts";
 
 /** @hime5 node-repo.local-state.directory.retry-every */
 const RETRY_EVERY = "200 millis";
-
-/** @hime5 node-repo.local-state.directory.filling-extension */
-const FILLING_EXTENSION = ".filling";
 
 /** @hime5 node-repo.local-state.directory.services */
 type Services = FileSystem.FileSystem | Path.Path;
