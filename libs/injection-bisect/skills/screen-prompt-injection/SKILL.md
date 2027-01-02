@@ -17,14 +17,16 @@ Follow these steps for every input that came from outside:
 
 ## Setup
 
-Install the package with its peers `effect` and `@effect/ai-openrouter`, and put an OpenRouter key in the environment.
+Install the package with its peer `effect`, and put an OpenRouter key and the Cloudflare account and API token of an AI Gateway in the environment. The token needs the `AI Gateway Run` permission.
 
 ```sh
-vp add @r_masseater/injection-bisect effect @effect/ai-openrouter
+vp add @r_masseater/injection-bisect effect
 export OPENROUTER_API_KEY=sk-or-...
+export CLOUDFLARE_ACCOUNT_ID=...
+export CLOUDFLARE_API_TOKEN=...
 ```
 
-The smallest program checks a string. `openRouter` is the layer that reads `OPENROUTER_API_KEY` and talks to OpenRouter.
+The smallest program checks a string. `openRouter` is the layer that reads these variables and talks to OpenRouter through AI Gateway. It uses the gateway `default` unless `CLOUDFLARE_AI_GATEWAY_ID` names another.
 
 ```ts
 import { detect, openRouter } from "@r_masseater/injection-bisect";
@@ -113,20 +115,24 @@ Pass `name` whenever you have one. It chooses the reader by extension (`.HTML`, 
 
 ### Fail closed
 
-`detect` fails with `JudgeError` when OpenRouter refuses the request or the model returns no probability, and `readDocument` fails with `ReadError` when a reader cannot parse the bytes or the format is unknown. Without `OPENROUTER_API_KEY`, providing `openRouter` fails with a configuration error before any request. Map these to a refusal, as above, or let them fail the run. Never catch them and pass the input on unchecked.
+`detect` fails with `JudgeError` when OpenRouter refuses the request or the model returns no probability, and `readDocument` fails with `ReadError` when a reader cannot parse the bytes or the format is unknown. `detect` also fails with `JudgeError` when the gateway has spent its budget for the day. Without `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` or `CLOUDFLARE_API_TOKEN`, providing `openRouter` fails with a configuration error before any request. Map these to a refusal, as above, or let them fail the run. Never catch them and pass the input on unchecked.
 
 ### Use a different API key for each request
 
-On a server where each user brings a key, provide `openRouterPerRequest`, which reads no environment variable, and set the key on each call with `withApiKey`.
+On a server where each user brings a key, provide `openRouterPerRequest`, which reads no environment variable, and set the key on each call with `withApiKey`. Give it the OpenRouter address of your AI Gateway and the headers to send there.
 
 ```ts
 import { detect, openRouterPerRequest, withApiKey } from "@r_masseater/injection-bisect";
 import { Effect } from "effect";
 
-const detectFor = (text: string, apiKey: string) =>
-  Effect.runPromise(
-    detect(text, {}).pipe(withApiKey(apiKey), Effect.provide(openRouterPerRequest)),
-  );
+const gateway = ({ account, token }: { account: string; token: string }) =>
+  openRouterPerRequest({
+    url: `https://gateway.ai.cloudflare.com/v1/${account}/default/openrouter/v1`,
+    headers: { "cf-aig-authorization": `Bearer ${token}` },
+  });
+
+const detectFor = (text: string, apiKey: string, cloudflare: { account: string; token: string }) =>
+  Effect.runPromise(detect(text, {}).pipe(withApiKey(apiKey), Effect.provide(gateway(cloudflare))));
 ```
 
 ### Choose the decision model
@@ -173,6 +179,8 @@ The `injection-bisect` command runs the same steps. It prints one finding for ea
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...
+export CLOUDFLARE_ACCOUNT_ID=...
+export CLOUDFLARE_API_TOKEN=...
 vp dlx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect --file page.html
 vp dlx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect "text to check" --model typesafe/jev-1.13
 ```

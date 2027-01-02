@@ -1,8 +1,18 @@
-import { OpenRouterClient, layerConfig } from "@effect/ai-openrouter/OpenRouterClient";
-import { withClientTransform } from "@effect/ai-openrouter/OpenRouterConfig";
-import type { Answer as AnswerSchema } from "@effect/ai-openrouter/OpenRouterSchema";
-import { Array as Arr, Config, Effect, Layer, Option, Record, pipe, String as Str } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import {
+  Array as Arr,
+  Config,
+  Context,
+  Effect,
+  Layer,
+  Option,
+  Record,
+  Redacted,
+  Schema,
+  pipe,
+  String as Str,
+} from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import type { HttpClientError } from "effect/http";
 
 import { JudgeError } from "#/judge/judge-error.ts";
 import { InjectionJudge } from "#/judge/judge.ts";
@@ -28,25 +38,25 @@ const QUESTION_ID = "injection";
 /** @hime5 injection-bisect.openrouter.no-cost */
 const NO_COST = 0;
 
-type Answer = typeof AnswerSchema.Type;
+/** @hime5 injection-bisect.openrouter.noul-answer */
+const NoulAnswer = Schema.Struct({ type: Schema.Literal("noul"), noul: Schema.Finite });
 
-type AnswerTag = Readonly<Pick<Answer, "type">>;
+/** @hime5 injection-bisect.openrouter.reply */
+const Reply = Schema.Struct({
+  model: Schema.String,
+  answers: Schema.Record(Schema.String, Schema.Unknown),
+  usage: Schema.Struct({ input_tokens: Schema.Int, cost: Schema.optional(Schema.Finite) }),
+});
 
-type NoulAnswer = Extract<Answer, Readonly<{ type: "noul" }>>;
-
-const isNoul = (answer: AnswerTag): answer is NoulAnswer => answer.type === "noul";
+const decodeNoul = Schema.decodeUnknownOption(NoulAnswer);
 
 /** @hime5 injection-bisect.openrouter.questions */
 type Questions = Readonly<Record<string, Readonly<{ type: "noul"; instructions: string }>>>;
 
 const noul = (instructions: string): Questions[string] => ({ type: "noul", instructions });
 
-const probabilityOf = (
-  answer: AnswerTag | undefined,
-  model: string,
-): Effect.Effect<number, JudgeError> =>
-  Option.fromUndefinedOr(answer).pipe(
-    Option.filter(isNoul),
+const probabilityOf = (answer: unknown, model: string): Effect.Effect<number, JudgeError> =>
+  decodeNoul(answer).pipe(
     Option.match({
       onNone: () => Effect.fail(JudgeError.make({ reason: `${model} returned no probability` })),
       onSome: ({ noul: probability }) => Effect.succeed(probability),
@@ -67,13 +77,70 @@ const partQuestions = (parts: readonly string[]): Questions =>
     Record.fromEntries,
   );
 
+/**
+ * @hime5 injection-bisect.openrouter.gateway
+ */
+type Gateway = Readonly<{
+  url: string;
+  headers?: Readonly<Record<string, string>>;
+}>;
+
+/** @hime5 injection-bisect.openrouter.attribution */
+const ATTRIBUTION = {
+  "HTTP-Referer": REPOSITORY_URL,
+  "X-OpenRouter-Title": PRODUCT_NAME,
+  "X-OpenRouter-App-Visibility": "hidden",
+  "cf-aig-metadata": `{"tool":"${PRODUCT_NAME}"}`,
+} as const;
+
+/** @hime5 injection-bisect.openrouter.api-key */
+const ApiKey = Context.Reference<Option.Option<Redacted.Redacted>>(
+  "@r_masseater/injection-bisect/judge/openrouter/ApiKey",
+  { defaultValue: Option.none },
+);
+
+const refused = (error: HttpClientError.HttpClientError): Effect.Effect<never, JudgeError> =>
+  Option.fromUndefinedOr(error.response).pipe(
+    Option.match({
+      onNone: () => Effect.succeed(""),
+      onSome: ({ text }) => text.pipe(Effect.orElseSucceed(() => "")),
+    }),
+    Effect.flatMap((body) =>
+      Effect.fail(JudgeError.make({ reason: Str.trim(`${error.message} ${body}`) })),
+    ),
+  );
+
+/** @hime5 injection-bisect.openrouter.ask */
+type Ask = (body: unknown) => Effect.Effect<typeof Reply.Type, JudgeError>;
+
+const askThrough = (client: HttpClient.HttpClient, { url, headers = {} }: Gateway): Ask => {
+  const request = HttpClientRequest.post(`${url}/decisions`).pipe(
+    HttpClientRequest.setHeaders({ ...ATTRIBUTION, ...headers }),
+    HttpClientRequest.acceptJson,
+  );
+  const ok = HttpClient.filterStatusOk(client);
+  return Effect.fn(function* ask(body: unknown) {
+    const apiKey = yield* ApiKey;
+    const withKey = Option.match(apiKey, {
+      onNone: () => request,
+      onSome: (key) => HttpClientRequest.bearerToken(request, key),
+    });
+    return yield* ok.execute(HttpClientRequest.bodyJsonUnsafe(withKey, body)).pipe(
+      Effect.flatMap(HttpClientResponse.schemaBodyJson(Reply)),
+      Effect.catchTags({
+        HttpClientError: refused,
+        SchemaError: ({ message }) => Effect.fail(JudgeError.make({ reason: message })),
+      }),
+    );
+  });
+};
+
 /** @hime5 injection-bisect.openrouter.judge */
-const judge = Effect.gen(function* makeJudge() {
-  const openRouter = yield* OpenRouterClient;
+const makeJudge = Effect.fn(function* makeJudge(gateway: Gateway) {
+  const client = yield* HttpClient.HttpClient;
+  const ask = askThrough(client, gateway);
   const decide = Effect.fn(function* decide(text: string, questions: Questions, model: string) {
-    const [body] = yield* openRouter
-      .createDecisions({ model, state: text, questions })
-      .pipe(Effect.mapError((error) => JudgeError.make({ reason: error.message })));
+    const body = yield* ask({ model, state: text, questions });
     const keys = Record.keys(questions);
     const probabilities = yield* Effect.forEach(
       keys,
@@ -102,31 +169,31 @@ const judge = Effect.gen(function* makeJudge() {
   return { verdictOf, verdictsOf };
 });
 
-/** @hime5 injection-bisect.openrouter.judge-layer */
-const judgeLayer = Layer.effect(InjectionJudge, judge);
+/** @stability experimental */
+export const openRouterPerRequest = (gateway: Gateway): Layer.Layer<InjectionJudge> =>
+  Layer.effect(InjectionJudge, makeJudge(gateway)).pipe(Layer.provide(FetchHttpClient.layer));
 
-/** @hime5 injection-bisect.openrouter.site */
-const site = {
-  siteReferrer: Config.succeed(REPOSITORY_URL),
-  siteTitle: Config.succeed(PRODUCT_NAME),
-  transformClient: HttpClient.mapRequest(
-    HttpClientRequest.setHeader("X-OpenRouter-App-Visibility", "hidden"),
-  ),
-};
-
-/** @hime5 injection-bisect.openrouter.keyed-client */
-const keyedClient = layerConfig({ apiKey: Config.Redacted("OPENROUTER_API_KEY"), ...site });
+/** @hime5 injection-bisect.openrouter.settings */
+const settings = Config.all({
+  account: Config.NonEmptyString("CLOUDFLARE_ACCOUNT_ID"),
+  gateway: Config.NonEmptyString("CLOUDFLARE_AI_GATEWAY_ID").pipe(Config.withDefault("default")),
+  gatewayToken: Config.Redacted("CLOUDFLARE_API_TOKEN"),
+  apiKey: Config.Redacted("OPENROUTER_API_KEY"),
+});
 
 /** @hime5 injection-bisect.openrouter.open-router */
-export const openRouter = judgeLayer.pipe(
-  Layer.provide(keyedClient),
-  Layer.provide(FetchHttpClient.layer),
-);
-
-/** @hime5 injection-bisect.openrouter.open-router-per-request */
-export const openRouterPerRequest = judgeLayer.pipe(
-  Layer.provide(layerConfig(site)),
-  Layer.provide(FetchHttpClient.layer),
+export const openRouter = Layer.unwrap(
+  settings.pipe(
+    Effect.map(({ account, gateway, gatewayToken, apiKey }) =>
+      openRouterPerRequest({
+        url: `https://gateway.ai.cloudflare.com/v1/${account}/${gateway}/openrouter/v1`,
+        headers: {
+          Authorization: `Bearer ${Redacted.value(apiKey)}`,
+          "cf-aig-authorization": `Bearer ${Redacted.value(gatewayToken)}`,
+        },
+      }),
+    ),
+  ),
 );
 
 export const withApiKey = (
@@ -134,4 +201,4 @@ export const withApiKey = (
 ): (<Success, Failure, Requirements>(
   effect: Effect.Effect<Success, Failure, Requirements>,
 ) => Effect.Effect<Success, Failure, Requirements>) =>
-  withClientTransform(HttpClient.mapRequest(HttpClientRequest.bearerToken(apiKey)));
+  Effect.provideService(ApiKey, Option.some(Redacted.make(apiKey)));
